@@ -1,0 +1,83 @@
+{
+  "name": "opopochi",
+  "version": "1.0.0",
+  "description": "Aplicación de escritorio para la preparación de oposiciones (TCAE) con generación de exámenes mediante IA de Claude",
+  "main": "main.js",
+  "author": "Sarevi",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "server": "node server.js",
+    "rebuild": "electron-rebuild -f -w better-sqlite3,bcrypt",
+    "postinstall": "electron-rebuild -f -w better-sqlite3,bcrypt",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.24.3",
+    "async": "^3.2.5",
+    "bcrypt": "^5.1.1",
+    "better-sqlite3": "^11.0.0",
+    "bottleneck": "^2.19.5",
+    "connect-sqlite3": "^0.9.13",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.2.1",
+    "express-session": "^1.18.0",
+    "helmet": "^8.1.0",
+    "node-cron": "^4.2.1",
+    "pdf-parse": "^1.1.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "@electron/rebuild": "^3.6.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "build": {
+    "appId": "org.sarevi.opopochi",
+    "productName": "Opopochi",
+    "files": [
+      "main.js",
+      "preload.js",
+      "setup.html",
+      "server.js",
+      "database.js",
+      "auto-detect.js",
+      "public/**/*",
+      "scripts/**/*",
+      "documents/**/*",
+      "node_modules/**/*"
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**/*",
+      "node_modules/bcrypt/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.education"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Education"
+    }
+  },
+  "keywords": [
+    "oposiciones",
+    "tcae",
+    "examenes",
+    "claude",
+    "ia",
+    "electron",
+    "escritorio"
+  ]
+}

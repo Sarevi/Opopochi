@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Configuración inicial</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 32px;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { font-size: 14px; line-height: 1.5; color: #94a3b8; }
+    a { color: #60a5fa; }
+    label { display: block; font-size: 13px; margin: 20px 0 6px; color: #cbd5e1; }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 14px;
+      font-family: monospace;
+    }
+    button {
+      margin-top: 24px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    .error { color: #f87171; font-size: 13px; margin-top: 8px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <h1>Bienvenido/a a Opopochi</h1>
+  <p>
+    Para generar los exámenes, la aplicación usa la IA de Claude (Anthropic).
+    Introduce tu <strong>API key</strong>. Puedes obtenerla en
+    <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a>.
+  </p>
+  <label for="key">API key de Claude</label>
+  <input id="key" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" />
+  <div class="error" id="error"></div>
+  <button id="save">Guardar y continuar</button>
+
+  <script>
+    const input = document.getElementById('key');
+    const button = document.getElementById('save');
+    const error = document.getElementById('error');
+
+    function submit() {
+      const value = input.value.trim();
+      if (!value) {
+        error.textContent = 'Introduce una API key válida.';
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Guardando…';
+      window.opopochi.saveApiKey(value);
+    }
+
+    button.addEventListener('click', submit);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+    input.focus();
+  </script>
+</body>
+</html>
