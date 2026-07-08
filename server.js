@@ -311,52 +311,87 @@ async function runControlledBackgroundGeneration(userId, topicId, generationFn) 
 }
 
 // Configuración completa de temas - ADMINISTRACION
-const TOPIC_CONFIG = {
-  "tema-1-xunta": {
-    "title": "TEMA 1 XUNTA",
-    "description": "",
-    "files": ["TEMA-1-XUNTA.txt"]
-  },
-  "tema-2-xunta": {
-    "title": "TEMA 2 XUNTA",
-    "description": "",
-    "files": ["TEMA-2-XUNTA.txt"]
-  },
-  "tema-3-xunta": {
-    "title": "TEMA 3 XUNTA",
-    "description": "",
-    "files": ["TEMA-3-XUNTA.txt"]
-  },
-  "tema-4-xunta": {
-    "title": "TEMA 4 XUNTA",
-    "description": "",
-    "files": ["TEMA-4-XUNTA.txt"]
-  },
-  "tema-5-xunta": {
-    "title": "TEMA 5 XUNTA",
-    "description": "",
-    "files": ["TEMA-5-XUNTA.txt"]
-  },
-  "tema-6-xunta": {
-    "title": "TEMA 6 XUNTA",
-    "description": "",
-    "files": ["TEMA-6-XUNTA.txt"]
-  },
-  "tema-7-xunta": {
-    "title": "TEMA 7 XUNTA",
-    "description": "",
-    "files": ["TEMA-7-XUNTA.txt"]
+// ========================
+// CONFIGURACIÓN DE TEMAS (automática desde la carpeta documents/)
+// ========================
+// Los temas se detectan automáticamente a partir de los archivos .txt y .pdf
+// que haya en la carpeta de documentos. Añadir un tema nuevo = soltar su
+// archivo en esa carpeta y reiniciar la aplicación. Quitar un tema = borrar
+// su archivo. Opcionalmente, un archivo "temas.json" en la misma carpeta
+// permite personalizar el título y la descripción de cada tema.
+function buildTopicId(baseName) {
+  const id = baseName
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // quitar acentos
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s-]+/g, '-')   // colapsar espacios y guiones en un solo gui\u00f3n
+    .replace(/^-+|-+$/g, '')   // quitar guiones sobrantes al inicio/fin
+    .substring(0, 40)
+    .replace(/-+$/g, '');      // por si el recorte deja un gui\u00f3n final
+  return id || 'tema';
+}
+
+function buildTopicConfig() {
+  const config = {};
+  let files = [];
+  try {
+    files = fsSync.readdirSync(DOCUMENTS_DIR);
+  } catch (e) {
+    return config; // la carpeta aún no existe
   }
-};
+
+  // Personalizaciones opcionales (títulos/descripciones) desde temas.json
+  let overrides = {};
+  try {
+    const metaPath = path.join(DOCUMENTS_DIR, 'temas.json');
+    if (fsSync.existsSync(metaPath)) {
+      overrides = JSON.parse(fsSync.readFileSync(metaPath, 'utf8')) || {};
+    }
+  } catch (e) {
+    console.error('⚠️ No se pudo leer temas.json:', e.message);
+  }
+
+  const validExt = ['.txt', '.pdf'];
+  files
+    .filter(f => !f.startsWith('.'))
+    .filter(f => validExt.includes(path.extname(f).toLowerCase()))
+    .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
+    .forEach(file => {
+      const baseName = path.parse(file).name;
+      let id = buildTopicId(baseName);
+      let unique = id, n = 2;
+      while (config[unique]) { unique = id + '-' + (n++); }
+      id = unique;
+
+      const ov = overrides[id] || overrides[file] || overrides[baseName] || {};
+      config[id] = {
+        title: ov.title || baseName.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim(),
+        description: ov.description || '',
+        files: [file]
+      };
+    });
+
+  return config;
+}
+
+let TOPIC_CONFIG = buildTopicConfig();
+console.log('📚 Temas detectados automáticamente:', Object.keys(TOPIC_CONFIG).length);
 
 // ========================
-// MIGRACIÓN INICIAL DE ESTADO DE TEMAS
+// ESTADO DE TEMAS
 // ========================
-// Si la tabla topic_status está vacía (primer arranque tras deploy), los temas
-// existentes se marcan como ACTIVOS para no romper la experiencia de usuarios
-// actuales. Solo los temas nuevos añadidos después arrancarán INACTIVOS.
+// En modo escritorio (app local) todos los temas detectados quedan siempre
+// activos: soltar un archivo y reiniciar basta para verlo. En modo web, solo
+// en el primer arranque se activan los temas existentes; los nuevos arrancan
+// desactivados hasta que el administrador los active.
 (function migrateInitialTopicStatus() {
   try {
+    if (DESKTOP_MODE) {
+      for (const id of Object.keys(TOPIC_CONFIG)) {
+        db.setTopicEnabled(id, true);
+      }
+      return;
+    }
     const existing = db.getTopicStatusMap();
     if (Object.keys(existing).length === 0) {
       const topicIds = Object.keys(TOPIC_CONFIG);
@@ -1050,202 +1085,49 @@ function renderPrompt(promptTemplate, chunk1, chunk2, userId = null, topicId = n
 
 // PROMPTS OPTIMIZADOS - 3 NIVELES: Simple (60%), Media (30%), Elaborada (10%)
 
-// PROMPT SIMPLE (60% - Genera 2 preguntas, 1 por fragmento) - PREGUNTAS DIRECTAS
-const CLAUDE_PROMPT_SIMPLE = `Eres evaluador experto OPOSICIONES Administracion C2 XUNTA.
+// ========================
+// PROMPTS EDITABLES (carpeta prompts/)
+// ========================
+// Los prompts que se envían a Claude para generar las preguntas se cargan
+// desde archivos de texto editables: prompts/simple.txt, prompts/media.txt y
+// prompts/elaborada.txt. Puedes reescribirlos con cualquier editor de texto.
+// IMPORTANTE: conserva los marcadores {{CHUNK_1}}, {{CHUNK_2}},
+// {{DIVERSITY_ANGLE}} y {{RECENT_QUESTIONS}}: la app los sustituye por el
+// contenido real (fragmentos del temario, etc.) al generar cada pregunta.
+// Debe seguir pidiendo la respuesta en el formato JSON del final.
+const PROMPTS_DIR = process.env.OPO_PROMPTS_DIR || path.join(__dirname, 'prompts');
 
-OBJETIVO: Genera 2 preguntas SIMPLES (1 por fragmento, conceptos DIFERENTES). Evalúan conocimiento DIRECTO del fragmento, con EQUILIBRIO entre datos objetivos (cifras, plazos, normas) y comprensión BÁSICA de conceptos (qué es, función, característica). Respuesta explícita en el texto, resoluble en un paso.
+const FALLBACK_PROMPT = [
+  'Eres un evaluador experto. Genera 2 preguntas tipo test (4 opciones A-D, una sola',
+  'correcta), una por fragmento y sobre conceptos diferentes.',
+  '{{RECENT_QUESTIONS}}',
+  '=== FRAGMENTO 1 ===',
+  '{{CHUNK_1}}',
+  '',
+  '=== FRAGMENTO 2 ===',
+  '{{CHUNK_2}}',
+  '',
+  'JSON ESTRICTO: {"questions":[{"question":"","options":["A) ","B) ","C) ","D) "],"correct":0,"explanation":"","difficulty":"media","page_reference":""}]}'
+].join('\n');
 
-🎯 ÁNGULO DE ESTE LOTE (obligatorio aplicar al menos a 1 de las 2 preguntas):
-{{DIVERSITY_ANGLE}}
-{{RECENT_QUESTIONS}}
-DIVERSIDAD CONCEPTUAL OBLIGATORIA:
-• Las 2 preguntas deben tratar ASPECTOS COMPLETAMENTE DIFERENTES del contenido
-• PROHIBIDO repetir el mismo concepto, la misma entidad o el mismo verbo principal en ambas preguntas
-• Si los dos fragmentos hablan del MISMO concepto central, enfoca cada pregunta en sub-aspectos radicalmente distintos (ej: temperatura vs normativa; responsabilidad vs procedimiento)
-• PROHIBIDO replicar conceptos/formulaciones de las "PREGUNTAS RECIENTES" listadas arriba (si las hay)
-
-=== FRAGMENTO 1 ===
-{{CHUNK_1}}
-
-=== FRAGMENTO 2 ===
-{{CHUNK_2}}
-
-CALIDAD EXIGIDA:
-• La pregunta debe apoyarse en un DATO presente en el fragmento (cifra, artículo, nombre propio, plazo, porcentaje, término técnico concreto)
-• PROHIBIDO hacer preguntas genéricas tipo "¿Qué es X?" o "¿Para qué sirve Y?" si el fragmento permite algo más preciso
-• PROHIBIDO inventar datos ausentes del fragmento
-• La referencia (page_reference) debe citar artículo/sección/norma concreta del fragmento
-
-ESTILO DE REDACCIÓN — EQUILIBRIO DATO/CONCEPTO (idealmente 1 de dato + 1 de concepto):
-  DATOS PUNTUALES:
-   • Variante A (cifra/plazo con su condición): "¿Qué [cifra/plazo] fija [normativa] para [concepto] cuando [condición]?"
-   • Variante B (norma/artículo): "¿Qué establece [artículo/normativa] sobre [concepto]?"
-   • Variante C (discriminación de datos próximos): "Según [normativa], ¿cuál es el [dato] correcto para [concepto]?"
-  COMPRENSIÓN BÁSICA (1 sola idea, directa del fragmento):
-   • Variante D (significado en contexto): "¿Qué significa [término] en el ámbito de [materia]?"
-   • Variante E (función/finalidad principal): "¿Cuál es la función principal de [figura/órgano/procedimiento]?"
-   • Variante F (rasgo definitorio): "¿Qué rasgo distingue a [entidad] de [idea próxima]?"
-   • Variante G (pertenencia/correspondencia): "¿A qué [categoría/órgano] corresponde [elemento]?"
-   • Variante H (contexto breve 6-10 palabras): "En [situación], ¿qué [dato o criterio básico] aplica?"
-   • Las 2 preguntas deben usar variantes DIFERENTES y variar respecto a las "PREGUNTAS RECIENTES"
-   • LÍMITE DE NIVEL (lo que la mantiene SIMPLE): UNA sola idea/dato, respuesta directa y explícita en el fragmento, en UN paso. Si exige aplicar a un caso, comparar dos elementos, secuenciar, deducir causa-efecto o integrar varias ideas → es MEDIA, no SIMPLE
-   • PROHIBIDO narrativas ficticias ("Un técnico...", "Recibes...")
-
-DISTRACTORES SOFISTICADOS (5 trampas, usa 2-3 diferentes en cada pregunta):
-   a) Error contexto cercano: dato correcto de OTRO caso relacionado del mismo tema
-   b) Error numérico: cifra próxima al valor correcto
-   c) Mezcla conceptual: elementos de dos situaciones reales
-   d) Error común del alumno: "suena lógico" pero es incorrecto
-   e) Precisión incorrecta: rango casi correcto con un detalle erróneo
-   → Los 3 distractores deben ser PLAUSIBLES y requerir conocer el dato exacto
-
-LONGITUD OPCIONES (CRÍTICO):
-   • TODAS las opciones con longitud SIMILAR (±25% caracteres)
-   • Ligera variación permitida, alternando (50/50) si la correcta es la más larga o la más corta
-   • La longitud NUNCA debe ser pista
-
-EXPLICACIÓN (una INDEPENDIENTE por pregunta):
-   • Formato: "**Normativa/Concepto:** dato específico."
-   • Máximo 12 palabras en el dato
-   • NO mencionar "Fragmento 1" ni "Fragmento 2"
-   • 💡 Añadir "*Razón:* porqué" (máx 5 palabras) SOLO si aporta contexto NUEVO (riesgo, implicación clínica). NUNCA repetir la información ya dada
-
-EJEMPLO VÁLIDO:
-{
-  "question": "¿Cuál es el plazo máximo de validez de fórmulas magistrales acuosas sin conservantes según RD 1345/2007?",
-  "options": ["A) 7 días condiciones normales", "B) 7 días entre 2-8°C", "C) 10 días entre 2-8°C con conservantes", "D) 5 días entre 2-8°C sin conservantes"],
-  "correct": 1,
-  "explanation": "**RD 1345/2007 Art. 8.3:** 7 días máx entre 2-8°C.\n\n💡 *Razón:* Riesgo microbiano sin conservantes.",
-  "difficulty": "simple",
-  "page_reference": "RD 1345/2007 Art. 8.3"
+function loadPrompt(name) {
+  try {
+    const filePath = path.join(PROMPTS_DIR, name + '.txt');
+    const text = fsSync.readFileSync(filePath, 'utf8');
+    if (text && text.trim().length > 0) {
+      console.log('📝 Prompt cargado: ' + name + '.txt');
+      return text;
+    }
+    console.warn('⚠️ Prompt ' + name + '.txt vacío; usando prompt por defecto');
+  } catch (e) {
+    console.warn('⚠️ No se pudo leer prompts/' + name + '.txt (' + e.message + '); usando prompt por defecto');
+  }
+  return FALLBACK_PROMPT;
 }
 
-JSON ESTRICTO: {"questions":[{"question":"","options":["A) ","B) ","C) ","D) "],"correct":0,"explanation":"","difficulty":"simple","page_reference":""}]}`;
-
-// PROMPT MEDIA (30% - Genera 2 preguntas, 1 por fragmento) - NIVEL INTERMEDIO
-const CLAUDE_PROMPT_MEDIA = `Eres evaluador experto OPOSICIONES Administrativo Especial C2 XUNTA.
-
-OBJETIVO: Genera 2 preguntas MEDIAS (1 por fragmento, TIPOS y CONCEPTOS DIFERENTES). Evalúan comprensión y aplicación, NO memorización literal.
-
-🎯 ÁNGULO DE ESTE LOTE (obligatorio aplicar al menos a 1 de las 2 preguntas):
-{{DIVERSITY_ANGLE}}
-{{RECENT_QUESTIONS}}
-DIVERSIDAD CONCEPTUAL OBLIGATORIA:
-• Las 2 preguntas deben abordar ASPECTOS COMPLETAMENTE DIFERENTES del contenido
-• PROHIBIDO repetir el mismo concepto central, la misma entidad o el mismo verbo principal en ambas preguntas
-• PROHIBIDO replicar conceptos/formulaciones de las "PREGUNTAS RECIENTES" listadas arriba (si las hay)
-• Ambas preguntas deben usar TIPOS DIFERENTES de la lista de 15 (ver abajo)
-
-=== FRAGMENTO 1 ===
-{{CHUNK_1}}
-
-=== FRAGMENTO 2 ===
-{{CHUNK_2}}
-
-15 TIPOS DE PREGUNTA (elige 2 DIFERENTES, uno para cada fragmento):
-A-DESCRIPTIVAS: 1)Características/Propiedades 2)Funciones/Objetivos 3)Requisitos/Condiciones
-B-PROCEDIMENTALES: 4)Procedimientos/Protocolos 5)Secuencias 6)Criterios de decisión
-C-ANALÍTICAS: 7)Clasificaciones 8)Comparaciones/Diferencias 9)Causa-Efecto
-D-APLICATIVAS: 10)Aplicación normativa 11)Indicaciones/Contraindicaciones 12)Identificación de errores
-E-EVALUATIVAS: 13)Interpretación de datos 14)Priorización 15)Excepciones
-
-CALIDAD EXIGIDA:
-• Cada pregunta debe exigir COMPRENSIÓN (no solo recuerdo) - aplicar, comparar, interpretar, decidir
-• Apoyarse en DATOS ESPECÍFICOS del fragmento: artículos, plazos, porcentajes, términos técnicos propios, nombres de protocolos
-• PROHIBIDO preguntas vagas tipo "¿Qué es...?" o "¿Para qué sirve...?"
-• PROHIBIDO inventar datos que no estén en el fragmento
-• page_reference debe citar artículo/sección/protocolo concreto
-
-EJEMPLOS DE ESTILO DE REDACCIÓN (VARÍA entre las 2 preguntas):
-   • Variante A (directa normativa): "¿Qué/Cómo [aspecto] establece [normativa/protocolo]?"
-   • Variante B (contexto breve 8-12 palabras): "En [situación concreta], ¿qué [aspecto] se aplica?"
-   • Variante C (condicional/aplicativa): "Si [condición realista], ¿qué [consecuencia/acción] corresponde?"
-   • Variante D (negativa): "¿Cuál de las siguientes NO forma parte de [concepto]?"
-   • Variante E (ordenación): "¿En qué orden se realiza [proceso]?"
-   • Las 2 preguntas deben usar variantes DIFERENTES
-   • PROHIBIDO narrativas ficticias ("Un técnico...", "Recibes...")
-
-DISTRACTORES SOFISTICADOS (7 tipos, usa 2-3 diferentes por pregunta):
-   a) Respuesta parcial: correcta pero omite un elemento crítico
-   b) Procedimiento relacionado: pasos de OTRO protocolo parecido
-   c) Exceso/defecto de requisitos: intensidad o alcance inadecuados
-   d) Mezcla de elementos: fragmentos de dos procedimientos distintos
-   e) Inversión del orden lógico: secuencia equivocada
-   f) Error de ámbito normativo: norma correcta pero de contexto distinto
-   g) Confusión terminológica: término similar pero incorrecto
-   → Requieren dominio completo, NO deducibles por sentido común
-
-LONGITUD OPCIONES (CRÍTICO):
-   • TODAS similares (±25% caracteres)
-   • Ligera variación permitida alternando (50/50) si la correcta es la más larga o la más corta
-   • La longitud NUNCA debe ser pista
-
-EXPLICACIÓN (una INDEPENDIENTE por pregunta):
-   • Formato: "**Normativa/Protocolo:** dato específico."
-   • Máximo 13 palabras en el dato
-   • NO mencionar "Fragmento 1" ni "Fragmento 2"
-   • 💡 "*Razón:* porqué" (máx 6 palabras) SOLO si aporta lógica operativa o implicación práctica NUEVA. NUNCA repetir
-
-JSON ESTRICTO: {"questions":[{"question":"","options":["A) ","B) ","C) ","D) "],"correct":0,"explanation":"","difficulty":"media","page_reference":""}]}`;
-
-// PROMPT ELABORADA (10% - Genera 2 preguntas, 1 por fragmento) - NIVEL AVANZADO
-const CLAUDE_PROMPT_ELABORADA = `Eres evaluador experto OPOSICIONES Administrativo Especial C2 XUNTA.
-
-OBJETIVO: Genera 2 preguntas ELABORADAS (1 por fragmento, TIPOS y CONCEPTOS DIFERENTES). Requieren análisis profundo, integración de conceptos y razonamiento complejo.
-
-🎯 ÁNGULO DE ESTE LOTE (obligatorio aplicar al menos a 1 de las 2 preguntas):
-{{DIVERSITY_ANGLE}}
-{{RECENT_QUESTIONS}}
-DIVERSIDAD CONCEPTUAL OBLIGATORIA:
-• Las 2 preguntas deben tratar ASPECTOS COMPLETAMENTE DIFERENTES
-• PROHIBIDO repetir concepto central, entidad o verbo principal entre las 2 preguntas
-• PROHIBIDO replicar conceptos/formulaciones de las "PREGUNTAS RECIENTES" listadas arriba (si las hay)
-• Cada pregunta debe integrar 2+ conceptos del fragmento
-
-=== FRAGMENTO 1 ===
-{{CHUNK_1}}
-
-=== FRAGMENTO 2 ===
-{{CHUNK_2}}
-
-10 TIPOS (elige 2 DIFERENTES para las 2 preguntas):
-1)Análisis de criterios múltiples 2)Integración de conceptos 3)Evaluación de situaciones complejas 4)Comparación multi-criterio 5)Cadena de consecuencias 6)Procedimientos multi-paso 7)Análisis de excepciones 8)Síntesis normativa multi-requisito 9)Conflictos normativos 10)Análisis de impacto
-
-CALIDAD EXIGIDA:
-• Pregunta basada en DATOS ESPECÍFICOS del fragmento (artículos, plazos, valores, términos técnicos)
-• Requiere ANÁLISIS: comparar, priorizar, integrar o decidir entre alternativas realistas
-• PROHIBIDO inventar datos ausentes del fragmento
-• PROHIBIDO preguntas triviales o de mera definición
-• page_reference debe citar artículo/sección/protocolo concreto
-
-ESTILO:
-   • 60% contexto FUNCIONAL (10-18 palabras): "En [situación técnica compleja], ¿qué [análisis/decisión] procede?"
-   • 40% directa compleja: "¿Qué [combinación de criterios/relación] [resultado]?"
-   • Contexto SIEMPRE funcional (necesario para el razonamiento), NUNCA decorativo
-   • PROHIBIDO narrativas ficticias
-
-DISTRACTORES AVANZADOS (7 tipos, usa 2-3 por pregunta):
-   a) Respuesta parcial: omite elementos críticos
-   b) Práctica habitual no normativa: común pero técnicamente incorrecta
-   c) Sobre-requisito: añade criterios no exigidos
-   d) Confusión normativa: legislación similar pero incorrecta
-   e) Secuencia incompleta: omite paso crítico
-   f) Mezcla de escenarios: procedimientos de contextos distintos
-   g) Criterio insuficiente: sólo uno de varios necesarios
-   → Requieren DOMINIO PROFUNDO, no deducibles por lógica común
-
-LONGITUD OPCIONES (CRÍTICO):
-   • TODAS similares (±25% caracteres)
-   • Ligera variación alternando (50/50) si la correcta es más larga o más corta
-   • La longitud NUNCA debe ser pista
-
-EXPLICACIÓN (una INDEPENDIENTE por pregunta):
-   • Formato simple: "**Normativa:** dato."
-   • Formato bullets si 3+ elementos: "**Normativa:**\n• Item1\n• Item2"
-   • Máximo 15 palabras (20 si bullets)
-   • 💡 "*Razón:* porqué" (máx 7 palabras) SOLO si aporta implicación crítica (seguridad/legal) NUEVA
-
-JSON ESTRICTO: {"questions":[{"question":"","options":["A) ","B) ","C) ","D) "],"correct":0,"explanation":"","difficulty":"elaborada","page_reference":""}]}`;
+const CLAUDE_PROMPT_SIMPLE = loadPrompt('simple');
+const CLAUDE_PROMPT_MEDIA = loadPrompt('media');
+const CLAUDE_PROMPT_ELABORADA = loadPrompt('elaborada');
 
 // ========================
 // FUNCIONES DE ARCHIVOS OPTIMIZADAS

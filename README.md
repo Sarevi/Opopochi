@@ -63,11 +63,40 @@ Los archivos resultantes aparecen en la carpeta `dist/`.
 
 ---
 
-## Documentos (temas)
+## Temas (contenido de estudio)
 
-La app incluye varios temas de ejemplo en formato `.txt`. Puedes añadir los
-tuyos desde el menú **Archivo → Abrir carpeta de documentos** y copiando ahí tus
-archivos `.txt` o `.pdf`. Los temas se detectan automáticamente.
+Los temas se detectan **automáticamente** a partir de los archivos que haya en
+la carpeta de temas: cada `.txt` o `.pdf` se convierte en un tema.
+
+- **Añadir un tema:** menú **Archivo → Abrir carpeta de temas (documentos)**,
+  copia ahí tu archivo (p. ej. `Tema 1 - Anatomia.txt`) y reinicia la app.
+- **Quitar un tema:** borra su archivo de esa carpeta y reinicia.
+- **Recargar sin cerrar a mano:** menú **Archivo → Recargar temas y prompts**.
+
+El nombre del archivo se usa como título del tema. Si quieres títulos
+personalizados, crea un `temas.json` en esa carpeta (hay un `temas.json.ejemplo`
+que puedes copiar). Todo esto está explicado en el `LEEME.md` de la carpeta.
+
+> Formatos: `.txt` (recomendado) y `.pdf` (mejor si es PDF de texto, no una
+> imagen escaneada).
+
+## Prompts (cómo se generan las preguntas)
+
+Las instrucciones que recibe la IA para crear las preguntas están en archivos
+de texto editables, dentro de la carpeta de prompts (menú **Archivo → Abrir
+carpeta de prompts**):
+
+- `simple.txt` — preguntas fáciles (60%)
+- `media.txt` — dificultad media (30%)
+- `elaborada.txt` — preguntas difíciles (10%)
+
+Puedes reescribirlos con el Bloc de notas y reiniciar la app. **Conserva los
+marcadores** `{{CHUNK_1}}`, `{{CHUNK_2}}`, `{{DIVERSITY_ANGLE}}` y
+`{{RECENT_QUESTIONS}}`, y la línea final del formato JSON. Todo está detallado
+en el `LEEME.md` de esa carpeta.
+
+> Los temas y los prompts se guardan en tu carpeta de datos de usuario, así que
+> tus cambios no se pierden al actualizar la aplicación.
 
 ---
 

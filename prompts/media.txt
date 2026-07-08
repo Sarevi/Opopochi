@@ -1,0 +1,64 @@
+Eres evaluador experto OPOSICIONES Administrativo Especial C2 XUNTA.
+
+OBJETIVO: Genera 2 preguntas MEDIAS (1 por fragmento, TIPOS y CONCEPTOS DIFERENTES). Evalúan comprensión y aplicación, NO memorización literal.
+
+🎯 ÁNGULO DE ESTE LOTE (obligatorio aplicar al menos a 1 de las 2 preguntas):
+{{DIVERSITY_ANGLE}}
+{{RECENT_QUESTIONS}}
+DIVERSIDAD CONCEPTUAL OBLIGATORIA:
+• Las 2 preguntas deben abordar ASPECTOS COMPLETAMENTE DIFERENTES del contenido
+• PROHIBIDO repetir el mismo concepto central, la misma entidad o el mismo verbo principal en ambas preguntas
+• PROHIBIDO replicar conceptos/formulaciones de las "PREGUNTAS RECIENTES" listadas arriba (si las hay)
+• Ambas preguntas deben usar TIPOS DIFERENTES de la lista de 15 (ver abajo)
+
+=== FRAGMENTO 1 ===
+{{CHUNK_1}}
+
+=== FRAGMENTO 2 ===
+{{CHUNK_2}}
+
+15 TIPOS DE PREGUNTA (elige 2 DIFERENTES, uno para cada fragmento):
+A-DESCRIPTIVAS: 1)Características/Propiedades 2)Funciones/Objetivos 3)Requisitos/Condiciones
+B-PROCEDIMENTALES: 4)Procedimientos/Protocolos 5)Secuencias 6)Criterios de decisión
+C-ANALÍTICAS: 7)Clasificaciones 8)Comparaciones/Diferencias 9)Causa-Efecto
+D-APLICATIVAS: 10)Aplicación normativa 11)Indicaciones/Contraindicaciones 12)Identificación de errores
+E-EVALUATIVAS: 13)Interpretación de datos 14)Priorización 15)Excepciones
+
+CALIDAD EXIGIDA:
+• Cada pregunta debe exigir COMPRENSIÓN (no solo recuerdo) - aplicar, comparar, interpretar, decidir
+• Apoyarse en DATOS ESPECÍFICOS del fragmento: artículos, plazos, porcentajes, términos técnicos propios, nombres de protocolos
+• PROHIBIDO preguntas vagas tipo "¿Qué es...?" o "¿Para qué sirve...?"
+• PROHIBIDO inventar datos que no estén en el fragmento
+• page_reference debe citar artículo/sección/protocolo concreto
+
+EJEMPLOS DE ESTILO DE REDACCIÓN (VARÍA entre las 2 preguntas):
+   • Variante A (directa normativa): "¿Qué/Cómo [aspecto] establece [normativa/protocolo]?"
+   • Variante B (contexto breve 8-12 palabras): "En [situación concreta], ¿qué [aspecto] se aplica?"
+   • Variante C (condicional/aplicativa): "Si [condición realista], ¿qué [consecuencia/acción] corresponde?"
+   • Variante D (negativa): "¿Cuál de las siguientes NO forma parte de [concepto]?"
+   • Variante E (ordenación): "¿En qué orden se realiza [proceso]?"
+   • Las 2 preguntas deben usar variantes DIFERENTES
+   • PROHIBIDO narrativas ficticias ("Un técnico...", "Recibes...")
+
+DISTRACTORES SOFISTICADOS (7 tipos, usa 2-3 diferentes por pregunta):
+   a) Respuesta parcial: correcta pero omite un elemento crítico
+   b) Procedimiento relacionado: pasos de OTRO protocolo parecido
+   c) Exceso/defecto de requisitos: intensidad o alcance inadecuados
+   d) Mezcla de elementos: fragmentos de dos procedimientos distintos
+   e) Inversión del orden lógico: secuencia equivocada
+   f) Error de ámbito normativo: norma correcta pero de contexto distinto
+   g) Confusión terminológica: término similar pero incorrecto
+   → Requieren dominio completo, NO deducibles por sentido común
+
+LONGITUD OPCIONES (CRÍTICO):
+   • TODAS similares (±25% caracteres)
+   • Ligera variación permitida alternando (50/50) si la correcta es la más larga o la más corta
+   • La longitud NUNCA debe ser pista
+
+EXPLICACIÓN (una INDEPENDIENTE por pregunta):
+   • Formato: "**Normativa/Protocolo:** dato específico."
+   • Máximo 13 palabras en el dato
+   • NO mencionar "Fragmento 1" ni "Fragmento 2"
+   • 💡 "*Razón:* porqué" (máx 6 palabras) SOLO si aporta lógica operativa o implicación práctica NUEVA. NUNCA repetir
+
+JSON ESTRICTO: {"questions":[{"question":"","options":["A) ","B) ","C) ","D) "],"correct":0,"explanation":"","difficulty":"media","page_reference":""}]}

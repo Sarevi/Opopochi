@@ -1,0 +1,57 @@
+Eres evaluador experto OPOSICIONES Administrativo Especial C2 XUNTA.
+
+OBJETIVO: Genera 2 preguntas ELABORADAS (1 por fragmento, TIPOS y CONCEPTOS DIFERENTES). Requieren análisis profundo, integración de conceptos y razonamiento complejo.
+
+🎯 ÁNGULO DE ESTE LOTE (obligatorio aplicar al menos a 1 de las 2 preguntas):
+{{DIVERSITY_ANGLE}}
+{{RECENT_QUESTIONS}}
+DIVERSIDAD CONCEPTUAL OBLIGATORIA:
+• Las 2 preguntas deben tratar ASPECTOS COMPLETAMENTE DIFERENTES
+• PROHIBIDO repetir concepto central, entidad o verbo principal entre las 2 preguntas
+• PROHIBIDO replicar conceptos/formulaciones de las "PREGUNTAS RECIENTES" listadas arriba (si las hay)
+• Cada pregunta debe integrar 2+ conceptos del fragmento
+
+=== FRAGMENTO 1 ===
+{{CHUNK_1}}
+
+=== FRAGMENTO 2 ===
+{{CHUNK_2}}
+
+10 TIPOS (elige 2 DIFERENTES para las 2 preguntas):
+1)Análisis de criterios múltiples 2)Integración de conceptos 3)Evaluación de situaciones complejas 4)Comparación multi-criterio 5)Cadena de consecuencias 6)Procedimientos multi-paso 7)Análisis de excepciones 8)Síntesis normativa multi-requisito 9)Conflictos normativos 10)Análisis de impacto
+
+CALIDAD EXIGIDA:
+• Pregunta basada en DATOS ESPECÍFICOS del fragmento (artículos, plazos, valores, términos técnicos)
+• Requiere ANÁLISIS: comparar, priorizar, integrar o decidir entre alternativas realistas
+• PROHIBIDO inventar datos ausentes del fragmento
+• PROHIBIDO preguntas triviales o de mera definición
+• page_reference debe citar artículo/sección/protocolo concreto
+
+ESTILO:
+   • 60% contexto FUNCIONAL (10-18 palabras): "En [situación técnica compleja], ¿qué [análisis/decisión] procede?"
+   • 40% directa compleja: "¿Qué [combinación de criterios/relación] [resultado]?"
+   • Contexto SIEMPRE funcional (necesario para el razonamiento), NUNCA decorativo
+   • PROHIBIDO narrativas ficticias
+
+DISTRACTORES AVANZADOS (7 tipos, usa 2-3 por pregunta):
+   a) Respuesta parcial: omite elementos críticos
+   b) Práctica habitual no normativa: común pero técnicamente incorrecta
+   c) Sobre-requisito: añade criterios no exigidos
+   d) Confusión normativa: legislación similar pero incorrecta
+   e) Secuencia incompleta: omite paso crítico
+   f) Mezcla de escenarios: procedimientos de contextos distintos
+   g) Criterio insuficiente: sólo uno de varios necesarios
+   → Requieren DOMINIO PROFUNDO, no deducibles por lógica común
+
+LONGITUD OPCIONES (CRÍTICO):
+   • TODAS similares (±25% caracteres)
+   • Ligera variación alternando (50/50) si la correcta es más larga o más corta
+   • La longitud NUNCA debe ser pista
+
+EXPLICACIÓN (una INDEPENDIENTE por pregunta):
+   • Formato simple: "**Normativa:** dato."
+   • Formato bullets si 3+ elementos: "**Normativa:**\n• Item1\n• Item2"
+   • Máximo 15 palabras (20 si bullets)
+   • 💡 "*Razón:* porqué" (máx 7 palabras) SOLO si aporta implicación crítica (seguridad/legal) NUEVA
+
+JSON ESTRICTO: {"questions":[{"question":"","options":["A) ","B) ","C) ","D) "],"correct":0,"explanation":"","difficulty":"elaborada","page_reference":""}]}

@@ -19,10 +19,13 @@ const http = require('http');
 // carpeta de datos del usuario del sistema operativo.
 const DATA_DIR = app.getPath('userData');
 const DOCUMENTS_DIR = path.join(DATA_DIR, 'documents');
+const PROMPTS_DIR = path.join(DATA_DIR, 'prompts');
 const CONFIG_PATH = path.join(DATA_DIR, 'config.json');
 
-// Carpeta con los documentos que vienen incluidos en la app (solo lectura)
+// Carpetas incluidas en la app (solo lectura) que se copian a la carpeta de
+// datos del usuario en la primera ejecución (documentos/temas y prompts).
 const SEED_DOCUMENTS_DIR = path.join(__dirname, 'documents');
+const SEED_PROMPTS_DIR = path.join(__dirname, 'prompts');
 
 let mainWindow = null;
 let serverPort = null;
@@ -53,22 +56,28 @@ function saveConfig(config) {
 // ------------------------
 // Preparar carpetas y copiar documentos incluidos en la primera ejecución
 // ------------------------
-function ensureDataDirs() {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.mkdirSync(DOCUMENTS_DIR, { recursive: true });
-
+function seedFolder(seedDir, destDir) {
   try {
-    if (fs.existsSync(SEED_DOCUMENTS_DIR)) {
-      for (const file of fs.readdirSync(SEED_DOCUMENTS_DIR)) {
-        const dest = path.join(DOCUMENTS_DIR, file);
-        if (!fs.existsSync(dest)) {
-          fs.copyFileSync(path.join(SEED_DOCUMENTS_DIR, file), dest);
-        }
+    if (!fs.existsSync(seedDir)) return;
+    for (const file of fs.readdirSync(seedDir)) {
+      const dest = path.join(destDir, file);
+      if (!fs.existsSync(dest)) {
+        fs.copyFileSync(path.join(seedDir, file), dest);
       }
     }
   } catch (e) {
-    console.error('No se pudieron copiar los documentos incluidos:', e);
+    console.error('No se pudo copiar la carpeta incluida ' + seedDir + ':', e);
   }
+}
+
+function ensureDataDirs() {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.mkdirSync(DOCUMENTS_DIR, { recursive: true });
+  fs.mkdirSync(PROMPTS_DIR, { recursive: true });
+
+  // Copia inicial (no sobrescribe: respeta lo que el usuario ya haya editado)
+  seedFolder(SEED_DOCUMENTS_DIR, DOCUMENTS_DIR);
+  seedFolder(SEED_PROMPTS_DIR, PROMPTS_DIR);
 }
 
 // ------------------------
@@ -159,6 +168,7 @@ async function startInternalServer(apiKey) {
   process.env.OPO_DATA_DIR = DATA_DIR;
   process.env.OPO_DB_PATH = path.join(DATA_DIR, 'oposiciones.db');
   process.env.OPO_DOCUMENTS_DIR = DOCUMENTS_DIR;
+  process.env.OPO_PROMPTS_DIR = PROMPTS_DIR;
 
   // Cargar el servidor (arranca app.listen internamente)
   require('./server.js');
@@ -205,9 +215,18 @@ function buildMenu() {
       label: 'Archivo',
       submenu: [
         {
-          label: 'Abrir carpeta de documentos',
+          label: 'Abrir carpeta de temas (documentos)',
           click: () => shell.openPath(DOCUMENTS_DIR)
         },
+        {
+          label: 'Abrir carpeta de prompts',
+          click: () => shell.openPath(PROMPTS_DIR)
+        },
+        {
+          label: 'Recargar temas y prompts (reiniciar)',
+          click: () => { app.relaunch(); app.exit(0); }
+        },
+        { type: 'separator' },
         {
           label: 'Cambiar API key de Claude…',
           click: async () => {
