@@ -8,7 +8,6 @@ const fs = require('fs').promises;
 const fsSync = require('fs');
 const path = require('path');
 const session = require('express-session');
-const SQLiteStore = require('connect-sqlite3')(session);
 const { Anthropic } = require('@anthropic-ai/sdk');
 const pdfParse = require('pdf-parse');
 const cron = require('node-cron');
@@ -70,11 +69,21 @@ app.use(helmet({
 console.log('✅ Helmet configurado - Headers de seguridad activos');
 
 // Middleware de sesiones
-app.use(session({
-  store: new SQLiteStore({
+// En modo escritorio (app local de un solo usuario) se usa el almacén en
+// memoria por defecto: no requiere el módulo nativo sqlite3 y las sesiones no
+// necesitan persistir (el usuario local se re-autentica automáticamente).
+// En modo web se usa un almacén SQLite persistente (connect-sqlite3).
+let sessionStore;
+if (!DESKTOP_MODE) {
+  const SQLiteStore = require('connect-sqlite3')(session);
+  sessionStore = new SQLiteStore({
     db: 'sessions.db',
     dir: process.env.OPO_DATA_DIR || __dirname
-  }),
+  });
+}
+
+app.use(session({
+  store: sessionStore, // undefined => MemoryStore por defecto (modo escritorio)
   secret: process.env.SESSION_SECRET || 'oposiciones-secret-key-change-in-production',
   resave: false,
   saveUninitialized: false,

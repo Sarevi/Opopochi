@@ -3,7 +3,7 @@
 // ========================
 
 const Database = require('better-sqlite3');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs'); // pura JS (sin compilación nativa)
 const path = require('path');
 
 // Crear base de datos

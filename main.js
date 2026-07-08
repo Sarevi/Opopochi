@@ -10,6 +10,7 @@ const path = require('path');
 const fs = require('fs');
 const net = require('net');
 const http = require('http');
+const { spawn } = require('child_process');
 
 // ------------------------
 // Rutas de datos del usuario (escribibles)
@@ -29,6 +30,7 @@ const SEED_PROMPTS_DIR = path.join(__dirname, 'prompts');
 
 let mainWindow = null;
 let serverPort = null;
+let serverProcess = null;
 
 // ------------------------
 // Configuración persistente (guarda la API key de Claude)
@@ -155,25 +157,57 @@ function askForApiKey() {
 // ------------------------
 // Arrancar el servidor Express interno
 // ------------------------
+// El servidor se lanza como PROCESO HIJO con el Node del sistema (no dentro de
+// Electron). Así los módulos nativos (better-sqlite3) usan los binarios ya
+// preparados para Node y NO hace falta recompilar nada para Electron.
 async function startInternalServer(apiKey) {
   serverPort = await findFreePort();
 
-  // Variables de entorno que consume server.js / database.js
-  process.env.ANTHROPIC_API_KEY = apiKey;
-  process.env.DESKTOP_MODE = '1';
-  process.env.PORT = String(serverPort);
-  process.env.NODE_ENV = 'development'; // cookies sobre http://localhost (no HTTPS)
-  process.env.SESSION_SECRET = process.env.SESSION_SECRET || 'opopochi-desktop-local-secret';
-  process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'opopochi-admin-local';
-  process.env.OPO_DATA_DIR = DATA_DIR;
-  process.env.OPO_DB_PATH = path.join(DATA_DIR, 'oposiciones.db');
-  process.env.OPO_DOCUMENTS_DIR = DOCUMENTS_DIR;
-  process.env.OPO_PROMPTS_DIR = PROMPTS_DIR;
+  const env = Object.assign({}, process.env, {
+    ANTHROPIC_API_KEY: apiKey,
+    DESKTOP_MODE: '1',
+    PORT: String(serverPort),
+    NODE_ENV: 'development', // cookies sobre http://localhost (no HTTPS)
+    SESSION_SECRET: process.env.SESSION_SECRET || 'opopochi-desktop-local-secret',
+    ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'opopochi-admin-local',
+    OPO_DATA_DIR: DATA_DIR,
+    OPO_DB_PATH: path.join(DATA_DIR, 'oposiciones.db'),
+    OPO_DOCUMENTS_DIR: DOCUMENTS_DIR,
+    OPO_PROMPTS_DIR: PROMPTS_DIR
+  });
 
-  // Cargar el servidor (arranca app.listen internamente)
-  require('./server.js');
+  const serverPath = path.join(__dirname, 'server.js');
+
+  // shell:true → cmd/sh resuelve "node" desde el PATH (encuentra node.exe en
+  // Windows). Se entrecomilla la ruta por si contiene espacios.
+  serverProcess = spawn(`node "${serverPath}"`, {
+    cwd: __dirname,
+    env,
+    shell: true,
+    windowsHide: true,
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+
+  serverProcess.stdout.on('data', (d) => console.log('[server]', d.toString().trim()));
+  serverProcess.stderr.on('data', (d) => console.error('[server]', d.toString().trim()));
+
+  serverProcess.on('error', (err) => {
+    dialog.showErrorBox(
+      'No se pudo iniciar el servidor',
+      'No se encontró "node" en el sistema o no se pudo ejecutar el servidor.\n\n' +
+      'Asegúrate de tener instalado Node.js (https://nodejs.org) y vuelve a abrir la app.\n\n' +
+      'Detalle técnico: ' + err.message
+    );
+  });
 
   await waitForServer(serverPort);
+}
+
+function stopInternalServer() {
+  if (serverProcess && !serverProcess.killed) {
+    try { serverProcess.kill(); } catch (e) {}
+    serverProcess = null;
+  }
 }
 
 // ------------------------
@@ -328,3 +362,8 @@ app.on('window-all-closed', () => {
 app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0 && serverPort) createMainWindow();
 });
+
+// Cerrar el servidor interno al salir de la aplicación
+app.on('before-quit', stopInternalServer);
+app.on('will-quit', stopInternalServer);
+process.on('exit', stopInternalServer);
