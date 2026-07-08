@@ -112,6 +112,12 @@ app.use(cors({
       return callback(null, true);
     }
 
+    // MODO ESCRITORIO: la app se sirve en http://127.0.0.1:<puerto aleatorio>,
+    // así que se permite cualquier origen local (localhost / 127.0.0.1).
+    if (DESKTOP_MODE && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      return callback(null, true);
+    }
+
     // Verificar si el origin está en la lista permitida
     if (allowedOrigins.includes(origin) || allowedOrigins.length === 0) {
       callback(null, true);
