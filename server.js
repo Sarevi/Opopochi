@@ -365,7 +365,9 @@ function buildTopicConfig() {
 
       const ov = overrides[id] || overrides[file] || overrides[baseName] || {};
       config[id] = {
-        title: ov.title || baseName.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim(),
+        // El título es el nombre del archivo (sin extensión), tal cual. Para un
+        // título distinto, usa temas.json.
+        title: ov.title || baseName,
         description: ov.description || '',
         files: [file]
       };

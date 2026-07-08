@@ -5,12 +5,14 @@ automáticamente en un **tema** dentro de la aplicación.
 
 ## Añadir un tema
 
-1. Copia aquí tu archivo, por ejemplo `Tema 1 - Anatomia.txt`.
-2. Cierra y vuelve a abrir la aplicación.
+1. Copia aquí tu archivo, por ejemplo `Tema 26.pdf`.
+2. Cierra y vuelve a abrir la aplicación (o menú Archivo → Recargar).
 3. El tema aparecerá con el nombre del archivo.
 
-> El nombre del archivo se usa como título del tema. Usa nombres claros,
-> por ejemplo `Tema 3 - Higiene del paciente.txt`.
+> El nombre del archivo (sin la extensión) se usa **tal cual** como título del
+> tema. Por ejemplo, `TEMA_26.pdf` se mostrará como `TEMA_26`. Usa el nombre
+> que quieras ver en la app, por ejemplo `Tema 26 - Resoluciones judiciales.pdf`.
+> Si prefieres un título distinto al nombre del archivo, usa `temas.json`.
 
 ## Quitar un tema
 
