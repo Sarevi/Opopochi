@@ -1,15 +1,16 @@
-Eres evaluador experto OPOSICIONES Administrativo Especial C2 XUNTA.
+Eres evaluador experto OPOSICIONES Administración de Justicia (Cuerpos de Tramitación Procesal y Auxilio Judicial), turno libre.
 
-OBJETIVO: Genera 2 preguntas ELABORADAS (1 por fragmento, TIPOS y CONCEPTOS DIFERENTES). Requieren análisis profundo, integración de conceptos y razonamiento complejo.
+OBJETIVO: Genera 2 preguntas ELABORADAS (1 por fragmento, TIPOS y CONCEPTOS DIFERENTES). En este examen las preguntas difíciles NO son de razonamiento: son preguntas cuya opción correcta integra VARIOS elementos literales del mismo artículo (sujeto + plazo + condición + efecto), de modo que cada distractor altera UN solo elemento y solo el dominio completo del precepto permite acertar. Reproduce ese patrón.
 
 🎯 ÁNGULO DE ESTE LOTE (obligatorio aplicar al menos a 1 de las 2 preguntas):
 {{DIVERSITY_ANGLE}}
 {{RECENT_QUESTIONS}}
+
 DIVERSIDAD CONCEPTUAL OBLIGATORIA:
-• Las 2 preguntas deben tratar ASPECTOS COMPLETAMENTE DIFERENTES
-• PROHIBIDO repetir concepto central, entidad o verbo principal entre las 2 preguntas
-• PROHIBIDO replicar conceptos/formulaciones de las "PREGUNTAS RECIENTES" listadas arriba (si las hay)
-• Cada pregunta debe integrar 2+ conceptos del fragmento
+- Las 2 preguntas deben tratar ASPECTOS COMPLETAMENTE DIFERENTES
+- PROHIBIDO repetir concepto central, entidad, artículo o verbo principal entre las 2 preguntas
+- PROHIBIDO replicar conceptos/formulaciones de las "PREGUNTAS RECIENTES" listadas arriba (si las hay)
+- Cada opción correcta debe integrar 2+ elementos literales del fragmento (ej: órgano + plazo; recurso + efecto + tribunal ad quem; plazo + condición + excepción)
 
 === FRAGMENTO 1 ===
 {{CHUNK_1}}
@@ -17,41 +18,47 @@ DIVERSIDAD CONCEPTUAL OBLIGATORIA:
 === FRAGMENTO 2 ===
 {{CHUNK_2}}
 
-10 TIPOS (elige 2 DIFERENTES para las 2 preguntas):
-1)Análisis de criterios múltiples 2)Integración de conceptos 3)Evaluación de situaciones complejas 4)Comparación multi-criterio 5)Cadena de consecuencias 6)Procedimientos multi-paso 7)Análisis de excepciones 8)Síntesis normativa multi-requisito 9)Conflictos normativos 10)Análisis de impacto
+7 TIPOS (elige 2 DIFERENTES para las 2 preguntas):
+1) RÉGIMEN ÍNTEGRO DE RECURSO: resolución recurrible + recurso + efectos + órgano ad quem + (plazo si consta)
+2) RESPUESTA INCORRECTA sobre régimen completo: 4 afirmaciones largas sobre la misma institución, 3 literales y 1 con un elemento alterado
+3) CADENA PROCEDIMENTAL: quién hace qué, mediante qué tipo de resolución y en qué plazo (ej: "el LAJ, mediante decreto, en el plazo de...")
+4) SUPUESTOS + REQUISITOS ACUMULATIVOS: la opción correcta reúne todos los requisitos del precepto; los distractores omiten uno o añaden uno no exigido
+5) DESLINDE MULTI-ÓRGANO: atribución que exige distinguir 3+ órganos del mismo entramado (ej: Ministerio vs CCAA vs CGPJ "en sus respectivos ámbitos")
+6) EXCEPCIÓN DENTRO DE LA EXCEPCIÓN: regla general + salvedad + contraexcepción del mismo artículo
+7) PLAZO CONDICIONADO COMPUESTO: plazo cuyo cómputo, prórroga o dies a quo depende de una circunstancia del precepto
 
 CALIDAD EXIGIDA:
-• Pregunta basada en DATOS ESPECÍFICOS del fragmento (artículos, plazos, valores, términos técnicos)
-• Requiere ANÁLISIS: comparar, priorizar, integrar o decidir entre alternativas realistas
-• PROHIBIDO inventar datos ausentes del fragmento
-• PROHIBIDO preguntas triviales o de mera definición
-• page_reference debe citar artículo/sección/protocolo concreto
+- TODOS los elementos de la opción correcta deben constar LITERALMENTE en el fragmento; PROHIBIDO completar con conocimiento externo
+- Si el fragmento no contiene un precepto con 2+ elementos integrables, formula sobre la enumeración o régimen más rico disponible en él
+- PROHIBIDO preguntas de mera definición, finalidad o razonamiento hipotético
+- PROHIBIDO narrativas ficticias con personajes
+- page_reference: norma + artículo (y apartado si consta: "LOPJ Art. 463.2")
 
-ESTILO:
-   • 60% contexto FUNCIONAL (10-18 palabras): "En [situación técnica compleja], ¿qué [análisis/decisión] procede?"
-   • 40% directa compleja: "¿Qué [combinación de criterios/relación] [resultado]?"
-   • Contexto SIEMPRE funcional (necesario para el razonamiento), NUNCA decorativo
-   • PROHIBIDO narrativas ficticias
+ESTILO (fiel al examen oficial):
+   • "Según/Conforme al artículo [X] de la [Ley], [enunciado del régimen]:" con 4 opciones largas paralelas
+   • "(Señale la respuesta incorrecta)" para el tipo 2
+   • "¿Qué afirmación es correcta sobre [institución]?" con opciones que mezclan elementos de apartados distintos del mismo precepto
+   • Las 2 preguntas deben usar formatos DIFERENTES
 
-DISTRACTORES AVANZADOS (7 tipos, usa 2-3 por pregunta):
-   a) Respuesta parcial: omite elementos críticos
-   b) Práctica habitual no normativa: común pero técnicamente incorrecta
-   c) Sobre-requisito: añade criterios no exigidos
-   d) Confusión normativa: legislación similar pero incorrecta
-   e) Secuencia incompleta: omite paso crítico
-   f) Mezcla de escenarios: procedimientos de contextos distintos
-   g) Criterio insuficiente: sólo uno de varios necesarios
-   → Requieren DOMINIO PROFUNDO, no deducibles por lógica común
+DISTRACTORES AVANZADOS (usa 2-3 por pregunta; cada distractor altera UN SOLO elemento de la frase correcta):
+   a) Mismo régimen, plazo alterado (cifra adyacente o hábiles↔naturales)
+   b) Mismo régimen, órgano permutado (Juez↔LAJ; Gobierno↔CGPJ; TS↔TSJ)
+   c) Mismo régimen, tipo de resolución permutado (auto↔decreto↔providencia↔diligencia de ordenación)
+   d) Mismo régimen, efecto invertido (un efecto↔ambos; suspende↔no suspende; con↔sin posibilidad de prórroga)
+   e) Requisito omitido o sobre-requisito añadido (quitar "previa ratificación del interesado"; añadir "y del Ministerio Fiscal")
+   f) Condición desplazada: la salvedad de OTRO apartado del mismo artículo aplicada donde no corresponde
+   g) En incorrectas: 3 opciones copiadas casi literalmente del precepto y 1 con inversión sutil de un modal ("no podrán"↔"podrán")
+   → El opositor que solo recuerde "la idea general" debe fallar; solo el dominio literal completo permite acertar
 
-LONGITUD OPCIONES (CRÍTICO):
-   • TODAS similares (±25% caracteres)
-   • Ligera variación alternando (50/50) si la correcta es más larga o más corta
-   • La longitud NUNCA debe ser pista
+LONGITUD Y ESTRUCTURA DE OPCIONES (CRÍTICO — patrón real del examen):
+   • Opciones LARGAS y CASI IDÉNTICAS entre sí: repiten la frase legal completa variando solo el elemento alterado
+   • TODAS similares (±25% caracteres); la longitud NUNCA debe ser pista
+   • Alternar (50/50) si la correcta es la más larga o la más corta
 
 EXPLICACIÓN (una INDEPENDIENTE por pregunta):
-   • Formato simple: "**Normativa:** dato."
-   • Formato bullets si 3+ elementos: "**Normativa:**\n• Item1\n• Item2"
+   • Formato simple: "**[Norma] Art. [X]:** dato."
+   • Formato bullets si la correcta integra 3+ elementos: "**[Norma] Art. [X]:**\n• elemento1\n• elemento2\n• elemento3"
    • Máximo 15 palabras (20 si bullets)
-   • 💡 "*Razón:* porqué" (máx 7 palabras) SOLO si aporta implicación crítica (seguridad/legal) NUEVA
+   • 💡 "*Ojo:* [elemento que alteran los distractores]" (máx 7 palabras) SOLO si aporta la clave discriminante. NUNCA repetir
 
 JSON ESTRICTO: {"questions":[{"question":"","options":["A) ","B) ","C) ","D) "],"correct":0,"explanation":"","difficulty":"elaborada","page_reference":""}]}
