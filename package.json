@@ -17,7 +17,6 @@
     "@anthropic-ai/sdk": "^0.24.3",
     "async": "^3.2.5",
     "bcryptjs": "^2.4.3",
-    "better-sqlite3": "^12.11.1",
     "bottleneck": "^2.19.5",
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",
@@ -27,6 +26,7 @@
     "express-session": "^1.18.0",
     "helmet": "^8.1.0",
     "node-cron": "^4.2.1",
+    "node-sqlite3-wasm": "^0.8.59",
     "pdf-parse": "^1.1.1",
     "xlsx": "^0.18.5"
   },
@@ -46,6 +46,7 @@
       "server.js",
       "database.js",
       "auto-detect.js",
+      "lib/**/*",
       "public/**/*",
       "scripts/**/*",
       "documents/**/*",
@@ -53,7 +54,7 @@
       "node_modules/**/*"
     ],
     "asarUnpack": [
-      "node_modules/better-sqlite3/**/*"
+      "node_modules/node-sqlite3-wasm/**/*"
     ],
     "win": {
       "target": "nsis"

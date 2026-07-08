@@ -2,7 +2,8 @@
 // SISTEMA DE BASE DE DATOS - SQLite
 // ========================
 
-const Database = require('better-sqlite3');
+// Adaptador WASM (sin compilación nativa) con la API de better-sqlite3
+const Database = require('./lib/better-sqlite3-compat');
 const bcrypt = require('bcryptjs'); // pura JS (sin compilación nativa)
 const path = require('path');
 

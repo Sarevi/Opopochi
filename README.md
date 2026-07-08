@@ -14,17 +14,21 @@ usuarios: al ser una app local, entras directamente.
 
 ## Requisitos
 
-- [Node.js 18 o superior](https://nodejs.org/) (solo para instalar y compilar).
+- [Node.js 18 o superior](https://nodejs.org/) (solo para instalar y ejecutar).
 - Una **API key de Claude (Anthropic)**. Consíguela gratis en
   <https://console.anthropic.com/settings/keys>. La app te la pedirá la primera
   vez que la abras y la guardará para las siguientes.
+
+> No necesitas Python ni compiladores de C++: la base de datos usa un motor
+> SQLite en WebAssembly que viene incluido en el paquete, así que `npm install`
+> no compila nada.
 
 ---
 
 ## Cómo ejecutarla (desarrollo)
 
 ```bash
-# 1. Instalar dependencias (compila los módulos nativos para Electron)
+# 1. Instalar dependencias (no requiere compilar nada)
 npm install
 
 # 2. Abrir la aplicación de escritorio
@@ -106,16 +110,24 @@ Este proyecto reutiliza el mismo `server.js`, `database.js` y la interfaz de
 `public/` de la versión web. Los únicos cambios para el escritorio son:
 
 - `main.js`, `preload.js`, `setup.html`: capa de Electron que arranca el
-  servidor interno y muestra la interfaz en una ventana nativa.
+  servidor interno (como proceso hijo con el Node del sistema) y muestra la
+  interfaz en una ventana nativa.
 - Un **modo escritorio** (`DESKTOP_MODE`) en el servidor que elimina el registro
   y el login: la app entra siempre como un usuario local único.
-- Las rutas de datos (base de datos, sesiones, documentos) son configurables
-  para guardarse en una carpeta escribible del usuario.
+- La base de datos usa un motor **SQLite en WebAssembly** (`node-sqlite3-wasm`)
+  mediante un pequeño adaptador (`lib/better-sqlite3-compat.js`), en lugar de un
+  módulo nativo, para que no haga falta compilar nada al instalar.
+- Las rutas de datos (base de datos y documentos) son configurables para
+  guardarse en una carpeta escribible del usuario.
 
 ---
 
 ## Solución de problemas
 
-- **"Error al iniciar / módulo nativo"**: ejecuta `npm run rebuild` para
-  recompilar `better-sqlite3` y `bcrypt` para tu versión de Electron.
+- **`npm install` falla mencionando Python o Visual Studio**: no debería
+  ocurrir (ya no se compila nada). Asegúrate de haber descargado la versión más
+  reciente del proyecto y borra la carpeta `node_modules` antes de reintentar.
+- **`electron` no se reconoce al hacer `npm start`**: significa que `npm install`
+  no terminó del todo. Vuelve a ejecutar `npm install` y revisa que acabe sin
+  errores.
 - **Quiero cambiar la API key**: menú **Archivo → Cambiar API key de Claude…**.
